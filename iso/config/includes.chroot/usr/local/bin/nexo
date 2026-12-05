@@ -1,0 +1,3 @@
+#!/bin/sh
+# Terminal: nexo "o que fazer"  |  nexo --status
+cd /opt/nexo && exec /opt/nexo/venv/bin/python -m nexo.cli "$@"

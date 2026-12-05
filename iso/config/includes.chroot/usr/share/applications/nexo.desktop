@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nexo
+Comment=Diga o que você quer fazer — agentes de IA executam
+Exec=nexo-session
+Icon=applications-science
+Terminal=false
+Categories=System;Utility;
+StartupWMClass=Nexo

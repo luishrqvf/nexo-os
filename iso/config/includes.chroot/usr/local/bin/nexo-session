@@ -1,0 +1,13 @@
+#!/bin/sh
+# Sobe o núcleo do Nexo (se ainda não estiver rodando) e abre a interface.
+#   nexo-session          -> núcleo + janela
+#   nexo-session --no-ui  -> só o núcleo
+mkdir -p "$HOME/.nexo"
+up() { curl -fs http://127.0.0.1:7070/api/health >/dev/null 2>&1; }
+if ! up; then
+  (cd /opt/nexo && nohup /opt/nexo/venv/bin/python -m nexo >>"$HOME/.nexo/nexo.log" 2>&1 &)
+  i=0; while [ $i -lt 60 ] && ! up; do sleep 0.5; i=$((i+1)); done
+fi
+[ "$1" = "--no-ui" ] && exit 0
+exec chromium --app=http://127.0.0.1:7070 --class=Nexo --user-data-dir="$HOME/.config/nexo-ui" \
+  --start-maximized --no-first-run --no-default-browser-check --use-fake-ui-for-media-stream

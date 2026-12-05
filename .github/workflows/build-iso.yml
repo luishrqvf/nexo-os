@@ -1,0 +1,42 @@
+name: Gerar ISO do Nexo OS
+
+on:
+  workflow_dispatch:        # botão "Run workflow" na aba Actions
+  push:
+    tags: ["v*"]
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espaço em disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune -af >/dev/null
+          df -h /
+
+      - name: Testes do Nexo
+        run: |
+          pip install -q -r requirements.txt
+          python3 tests/test_flow.py
+
+      - name: Gerar ISO (Debian 13 + live-build)
+        run: sudo ./iso/build-iso.sh
+
+      - name: Enviar ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexo-os-iso
+          path: dist/*
+          compression-level: 0
+          retention-days: 14
+
+      - name: Log em caso de erro
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: iso/build.log

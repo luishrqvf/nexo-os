@@ -1,0 +1,16 @@
+#!/bin/sh
+# Receita do Nexo OS: Debian 13 (trixie), amd64, ISO híbrida (pendrive/DVD), BIOS e UEFI.
+set -e
+lb config noauto \
+  --distribution trixie \
+  --architectures amd64 \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --binary-images iso-hybrid \
+  --debian-installer none \
+  --iso-application "Nexo OS" \
+  --iso-publisher "Nexo OS" \
+  --iso-volume "NEXO_OS" \
+  --bootappend-live "boot=live components quiet splash locales=pt_BR.UTF-8 keyboard-layouts=br keyboard-model=abnt2 timezone=America/Sao_Paulo username=nexo user-fullname=Nexo hostname=nexo" \
+  --memtest none \
+  --apt-recommends true \
+  "${@}"

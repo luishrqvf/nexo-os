@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Claude
+Comment=Conversar com o Claude (claude.ai, usa sua assinatura)
+Exec=chromium --app=https://claude.ai
+Icon=internet-chat
+Terminal=false
+Categories=Network;Office;

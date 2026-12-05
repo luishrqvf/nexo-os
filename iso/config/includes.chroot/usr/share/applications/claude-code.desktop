@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Claude Code
+Comment=Claude Code no terminal (usa sua assinatura Pro/Max)
+Exec=claude-code-launch
+Icon=utilities-terminal
+Terminal=true
+Categories=Development;

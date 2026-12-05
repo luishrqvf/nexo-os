@@ -1,0 +1,14 @@
+#!/bin/bash
+# Abre o Claude Code (usa sua assinatura Claude Pro/Max). Instala na primeira vez, se preciso.
+export PATH="$HOME/.local/bin:$PATH"
+if ! command -v claude >/dev/null 2>&1; then
+  echo "Instalando o Claude Code (só na primeira vez)..."
+  curl -fsSL https://claude.ai/install.sh | bash
+  export PATH="$HOME/.local/bin:$PATH"
+fi
+cd "$HOME"
+echo "Claude Code - na primeira vez, entre com sua conta Claude (Pro/Max)."
+echo "Depois disso, o Nexo também pode delegar trabalhos de programação para ele."
+echo
+claude
+exec bash

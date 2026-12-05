@@ -1,0 +1,74 @@
+# ---- Área de trabalho (X11: necessário para o Claude controlar a tela)
+xorg
+xfce4
+xfce4-goodies
+xfce4-terminal
+lightdm
+lightdm-gtk-greeter
+thunar-archive-plugin
+file-roller
+network-manager
+network-manager-gnome
+blueman
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+
+# ---- Programas do dia a dia
+chromium
+chromium-l10n
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-gtk3
+libreoffice-l10n-pt-br
+hunspell-pt-br
+vlc
+ristretto
+evince
+mousepad
+gnome-disk-utility
+fonts-noto
+fonts-noto-color-emoji
+fonts-dejavu
+fonts-liberation2
+
+# ---- Idioma e região
+locales
+console-setup
+keyboard-configuration
+tzdata
+
+# ---- Nexo (núcleo de agentes)
+python3
+python3-venv
+python3-pip
+bubblewrap
+xdg-utils
+openssl
+curl
+ca-certificates
+git
+xdotool
+scrot
+imagemagick
+x11-utils
+nodejs
+npm
+sudo
+
+# ---- Instalador gráfico (instalar no disco a partir do pendrive)
+calamares
+calamares-settings-debian
+
+# ---- Firmware e microcódigo (Wi-Fi, vídeo, CPUs)
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-amd-graphics
+intel-microcode
+amd64-microcode

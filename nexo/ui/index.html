@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexo</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;--text:#e7e9ee;--mute:#8b93a3;
+--acc:#7cc4ff;--ok:#5fd38d;--warn:#ffcc66;--bad:#ff7a7a;--r:12px}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{font-weight:700;font-size:20px;padding:4px 10px 18px;letter-spacing:.5px}
+.brand span{color:var(--acc)}
+nav button{all:unset;cursor:pointer;padding:9px 12px;border-radius:9px;color:var(--mute);display:flex;justify-content:space-between}
+nav button:hover{background:var(--panel2);color:var(--text)}
+nav button.on{background:var(--panel2);color:var(--text)}
+.badge{background:var(--warn);color:#000;border-radius:20px;padding:0 7px;font-size:12px;font-weight:700}
+.clock{margin-top:auto;color:var(--mute);font-size:13px;padding:10px}
+main{overflow:auto;padding:28px 34px}
+h1{font-size:22px;margin:0 0 18px}h2{font-size:15px;color:var(--mute);font-weight:600;margin:26px 0 10px;text-transform:uppercase;letter-spacing:.6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}
+.intent{display:flex;gap:10px}
+.intent textarea{flex:1;resize:none;height:56px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;outline:none}
+.intent textarea:focus{border-color:var(--acc)}
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:8px 14px}
+.btn:hover{border-color:var(--acc)}.btn.p{background:var(--acc);color:#04121f;border-color:var(--acc);font-weight:600}
+.btn.ok{border-color:var(--ok);color:var(--ok)}.btn.bad{border-color:var(--bad);color:var(--bad)}.btn.s{padding:4px 10px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.mute{color:var(--mute)}.small{font-size:13px}
+.st{font-size:12px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
+.st.done{color:var(--ok);border-color:var(--ok)}.st.failed,.st.cancelled{color:var(--bad);border-color:var(--bad)}
+.st.waiting_approval{color:var(--warn);border-color:var(--warn)}.st.running,.st.queued{color:var(--acc);border-color:var(--acc)}
+.st.draft{color:var(--warn);border-color:var(--warn)}.st.active{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0d11;border:1px solid var(--line);border-radius:9px;padding:10px;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;font-size:13px;margin:8px 0 0}
+.decision{border-color:var(--warn)}
+.task{cursor:pointer}.task:hover{border-color:var(--acc)}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.ev{margin:0 0 12px}.ev .k{font-size:12px;color:var(--mute)}
+.ev.user .b{background:var(--panel2);padding:10px 12px;border-radius:9px}
+.ev.assistant .b{white-space:pre-wrap}
+input.f,textarea.f,select.f{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none}
+textarea.f{min-height:160px;font-family:ui-monospace,monospace;font-size:13px}
+label{display:block;margin:12px 0 5px;color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:13px}
+.toast{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:9}
+.toast div{background:var(--panel2);border:1px solid var(--acc);border-radius:10px;padding:10px 14px;max-width:360px}
+.empty{color:var(--mute);padding:8px 2px}
+.mic{width:56px;font-size:22px;padding:0}.mic.rec{background:var(--bad);border-color:var(--bad);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.setup{border-color:var(--acc)}
+@media(max-width:760px){.app{grid-template-columns:1fr}nav{flex-direction:row;overflow:auto}.brand,.clock{display:none}main{padding:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <div class="brand">ne<span>x</span>o</div>
+  <button data-v="home" class="on">Início <span id="nbadge"></span></button>
+  <button data-v="tasks">Tarefas</button>
+  <button data-v="skills">Skills <span id="sbadge"></span></button>
+  <button data-v="memory">Memória</button>
+  <button data-v="perms">Permissões</button>
+  <button data-v="sched">Agendamentos</button>
+  <button data-v="history">Histórico</button>
+  <button data-v="settings">Configurações</button>
+  <div class="clock" id="clock"></div>
+</nav>
+<main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=async(p,o={})=>{const r=await fetch(p,{headers:{"Content-Type":"application/json"},...o,
+  body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));
+  if(r.status==401){location.href="/login";throw j}if(!r.ok){toast(j.detail||"Erro");throw j}return j};
+const ST={queued:"na fila",running:"executando",waiting_approval:"aguardando você",done:"concluída",failed:"falhou",cancelled:"cancelada",draft:"rascunho",active:"ativa"};
+const st=s=>`<span class="st ${s}">${ST[s]||s}</span>`;
+const ago=t=>{const d=(Date.now()/1000-t);return d<60?"agora":d<3600?Math.floor(d/60)+" min":d<86400?Math.floor(d/3600)+" h":new Date(t*1000).toLocaleDateString("pt-BR")};
+const TOOLNAME={fs_write:"Gravar arquivo",fs_move:"Mover arquivo",fs_delete:"Apagar",shell_run:"Executar comando",open_target:"Abrir na tela",
+  schedule_create:"Criar agendamento",memory_forget:"Apagar memória",fs_read:"Ler arquivo",fs_list:"Listar pasta",web_fetch:"Abrir página web",
+  web_search:"Pesquisar na web",screen_view:"Ver a tela",screen_click:"Clicar na tela",screen_type:"Digitar na tela",screen_key:"Apertar teclas",
+  screen_scroll:"Rolar a tela",claude_code_run:"Usar o Claude Code",skill_load:"Usar skill",skill_create:"Propor skill",memory_remember:"Memorizar",
+  memory_recall:"Consultar memória",task_spawn:"Criar subtarefa",task_status:"Ver subtarefa",notify_user:"Avisar",system_info:"Info do sistema"};
+function toast(m){const d=document.createElement("div");d.textContent=m;$("#toast").appendChild(d);setTimeout(()=>d.remove(),5000)}
+let view="home",openTask=null;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;openTask=null;render()});
+setInterval(()=>$("#clock").textContent=new Date().toLocaleString("pt-BR",{weekday:"short",hour:"2-digit",minute:"2-digit"}),1000);
+
+async function badges(){const a=await api("/api/approvals");$("#nbadge").innerHTML=a.length?`<span class="badge">${a.length}</span>`:"";
+  const s=await api("/api/skills");const d=s.filter(x=>x.status=="draft").length;$("#sbadge").innerHTML=d?`<span class="badge">${d}</span>`:""}
+
+function argsView(tool,a){
+  if(tool=="fs_write")return `<div class="small mute">${esc(a.path)}</div><pre>${esc((a.content||"").slice(0,3000))}</pre>`;
+  if(tool=="shell_run")return `<pre>$ ${esc(a.command)}</pre>`;
+  return `<pre>${esc(JSON.stringify(a,null,1))}</pre>`}
+
+function decisionCard(a){return `<div class="card decision"><div class="row"><b>${esc(TOOLNAME[a.tool]||a.tool)}</b>
+  ${a.risk=="irreversible"?'<span class="st failed">irreversível</span>':""}<span class="sp"></span>
+  <span class="small mute task" onclick="showTask('${a.task_id}')">${esc(a.task_title||"")}</span></div>
+  ${argsView(a.tool,a.args)}
+  <div class="row" style="margin-top:10px"><button class="btn ok" onclick="decide('${a.id}',true)">Permitir</button>
+  ${a.risk!="irreversible"?`<button class="btn s" onclick="decide('${a.id}',true,true)">Sempre permitir “${esc(TOOLNAME[a.tool]||a.tool)}”</button>`:""}
+  <button class="btn bad" onclick="decide('${a.id}',false)">Negar</button></div></div>`}
+async function decide(id,approve,always=false){await api("/api/approvals/"+id,{method:"POST",body:{approve,always}});render()}
+
+function taskCard(t){return `<div class="card task" onclick="showTask('${t.id}')"><div class="row">${st(t.status)}
+  <b>${esc(t.title)}</b><span class="sp"></span><span class="small mute">${t.origin!="user"?esc(t.origin)+" · ":""}${ago(t.updated_at)}</span></div>
+  ${t.result&&t.status!="running"?`<div class="small mute" style="margin-top:6px">${esc(t.result.slice(0,220))}</div>`:""}</div>`}
+
+const V={};
+V.home=async()=>{const [ap,ts,cfg]=await Promise.all([api("/api/approvals"),api("/api/tasks"),api("/api/settings")]);
+  const needKey=cfg.llm.provider=="anthropic"&&!cfg.llm.api_key;
+  const act=ts.filter(t=>["queued","running","waiting_approval"].includes(t.status)),rec=ts.filter(t=>!act.includes(t)).slice(0,8);
+  return `${needKey?`<div class="card setup"><h1 style="margin:0 0 6px">Bem-vindo ao Nexo</h1>
+   <p class="mute small" style="margin:0 0 10px">Para os agentes funcionarem, cole sua chave da API da Anthropic
+   (crie em console.anthropic.com → API Keys). Ela fica só nesta máquina.</p>
+   <label>Como devo te chamar?</label><input class="f" id="ob_name" value="${esc(cfg.user_name)}">
+   <label>Chave da API</label><input class="f" id="ob_key" type="password" placeholder="sk-ant-...">
+   <div style="margin-top:12px"><button class="btn p" onclick="onboard()">Começar</button>
+   <span class="small mute"> · Prefere IA local? Veja Configurações.</span></div></div>`:""}
+   <div class="intent"><textarea id="intent" placeholder="O que você quer fazer? (Enter envia · 🎤 para falar)"></textarea>
+   <button class="btn mic" id="mic" title="Falar" onclick="toggleMic()">🎤</button>
+   <button class="btn p" onclick="sendIntent()">Fazer</button></div>
+   ${ap.length?`<h2>Precisa de você</h2>${ap.map(decisionCard).join("")}`:""}
+   <h2>Em andamento</h2>${act.map(taskCard).join("")||'<div class="empty">Nada rodando.</div>'}
+   <h2>Recentes</h2>${rec.map(taskCard).join("")||'<div class="empty">Ainda não há tarefas. Comece pedindo algo acima.</div>'}`};
+async function onboard(){const key=$("#ob_key").value.trim();if(!key.startsWith("sk-")){toast("Essa não parece uma chave válida.");return}
+  await api("/api/settings",{method:"PUT",body:{user_name:$("#ob_name").value.trim(),llm:{provider:"anthropic",api_key:key}}});
+  toast("Tudo pronto! Peça algo.");render()}
+let rec=null;
+async function toggleMic(){
+  if(rec){rec.stop();return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("Microfone indisponível (no celular, use o endereço https).");return}
+  const chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const btn=$("#mic");if(btn){btn.classList.remove("rec");btn.textContent="…"}
+    const blob=new Blob(chunks,{type:rec.mimeType});rec=null;
+    try{const r=await fetch("/api/transcribe",{method:"POST",headers:{"Content-Type":blob.type},body:blob});const j=await r.json();
+      if(!r.ok)throw new Error(j.detail);const el=$("#intent")||$("#reply");if(el){el.value=(el.value?el.value+" ":"")+j.text;el.focus()}}
+    catch(e){toast(e.message||"Falha na transcrição")}
+    const b2=$("#mic");if(b2)b2.textContent="🎤"};
+  rec.start();$("#mic").classList.add("rec");$("#mic").textContent="■"}
+async function sendIntent(){const el=$("#intent"),text=el.value.trim();if(!text)return;el.value="";
+  const t=await api("/api/intent",{method:"POST",body:{text}});showTask(t.id)}
+
+V.tasks=async()=>{const ts=await api("/api/tasks");return `<h1>Tarefas</h1>${ts.map(taskCard).join("")||'<div class="empty">Nenhuma tarefa.</div>'}`};
+
+async function showTask(id){openTask=id;render()}
+V.task=async()=>{const t=await api("/api/tasks/"+openTask);
+  const evs=t.events.map(e=>{const d=e.data;
+    if(e.kind=="task_created")return `<div class="ev user"><div class="k">você pediu</div><div class="b">${esc(t.goal)}</div></div>`;
+    if(e.kind=="user_reply")return `<div class="ev user"><div class="k">você</div><div class="b">${esc(d.text)}</div></div>`;
+    if(e.kind=="assistant")return `<div class="ev assistant"><div class="k">nexo</div><div class="b">${esc(d.text)}</div></div>`;
+    if(e.kind=="tool")return `<div class="ev"><div class="k">${esc(TOOLNAME[d.tool]||d.tool)} · ${d.decision=="deny"?"negado":"executado"}</div>
+      <details><summary class="small mute">detalhes</summary><pre>${esc(JSON.stringify(d.args,null,1))}</pre><pre>${esc(d.result)}</pre></details></div>`;
+    if(e.kind=="approval_needed")return `<div class="ev"><div class="k" style="color:var(--warn)">pediu permissão: ${esc(TOOLNAME[d.tool]||d.tool)}</div></div>`;
+    if(e.kind=="approval_decided")return `<div class="ev"><div class="k">${d.approved?"você permitiu":"você negou"}${d.always?" (sempre)":""}</div></div>`;
+    if(e.kind=="task_failed")return `<div class="ev"><div class="k" style="color:var(--bad)">falhou: ${esc(d.error)}</div></div>`;
+    if(e.kind=="skill_draft")return `<div class="ev"><div class="k" style="color:var(--warn)">nova skill em rascunho: ${esc(d.name)}</div></div>`;
+    if(e.kind=="memory")return `<div class="ev"><div class="k">memorizou: ${esc(d.text)}</div></div>`;
+    if(e.kind=="notify")return `<div class="ev"><div class="k" style="color:var(--acc)">aviso: ${esc(d.message)}</div></div>`;
+    if(e.kind=="undo")return `<div class="ev"><div class="k">desfeito: ${esc(d.path)}</div></div>`;
+    return ""}).join("");
+  const ap=(await api("/api/approvals")).filter(a=>a.task_id==t.id);
+  const live=["queued","running","waiting_approval"].includes(t.status);
+  return `<div class="row"><button class="btn s" onclick="openTask=null;render()">← voltar</button>${st(t.status)}<span class="sp"></span>
+    ${live?`<button class="btn s bad" onclick="cancelTask('${t.id}')">Cancelar</button>`:""}</div>
+    <h1 style="margin-top:14px">${esc(t.title)}</h1>
+    ${ap.map(decisionCard).join("")}
+    <div class="tl">${evs}${live&&!ap.length?'<div class="ev"><div class="k">trabalhando…</div></div>':""}</div>
+    ${t.children.length?`<h2>Subtarefas</h2>${t.children.map(c=>`<div class="card task" onclick="showTask('${c.id}')">${st(c.status)} ${esc(c.title)}</div>`).join("")}`:""}
+    ${t.snapshots.length?`<h2>Alterações (dá para desfazer)</h2>${t.snapshots.map(snapRow).join("")}`:""}
+    ${!live?`<div class="intent" style="margin-top:20px"><textarea id="reply" placeholder="Continuar esta tarefa…"></textarea>
+      <button class="btn p" onclick="replyTask('${t.id}')">Enviar</button></div>`:""}`};
+async function cancelTask(id){await api(`/api/tasks/${id}/cancel`,{method:"POST"});render()}
+async function replyTask(id){const text=$("#reply").value.trim();if(!text)return;await api(`/api/tasks/${id}/reply`,{method:"POST",body:{text}});render()}
+const snapRow=s=>`<div class="card row small"><span>${s.existed==2?"movido":s.existed==1?"alterado/apagado":"criado"}</span>
+  <code>${esc(s.path)}</code><span class="sp"></span><span class="mute">${ago(s.ts)}</span>
+  ${s.restored?'<span class="mute">desfeito</span>':`<button class="btn s" onclick="undo('${s.id}')">Desfazer</button>`}</div>`;
+async function undo(id){await api(`/api/snapshots/${id}/restore`,{method:"POST"});toast("Desfeito.");render()}
+
+V.skills=async()=>{const ss=await api("/api/skills");
+  return `<div class="row"><h1 style="margin:0">Skills</h1><span class="sp"></span><button class="btn p" onclick="editSkill()">Nova skill</button></div>
+  <p class="mute small">Skills são procedimentos que o sistema aprende: você escreve, ou a IA propõe enquanto vocês usam o sistema.
+  As propostas da IA ficam em rascunho até você aprovar, e só então as permissões delas passam a valer.</p>
+  ${ss.map(s=>`<div class="card ${s.status=="draft"?"decision":""}"><div class="row">${st(s.status)}<b>${esc(s.name)}</b>
+    <span class="small mute">${s.builtin?"sistema":s.created_by=="ai"?"proposta pela IA":"sua"}</span><span class="sp"></span>
+    ${!s.builtin?`${s.status=="draft"?`<button class="btn s ok" onclick="skillStatus('${s.name}',true)">Aprovar</button>`:`<button class="btn s" onclick="skillStatus('${s.name}',false)">Desativar</button>`}
+      <button class="btn s" onclick="editSkill('${s.name}')">Editar</button><button class="btn s bad" onclick="delSkill('${s.name}')">Apagar</button>`:""}</div>
+    <div class="small" style="margin-top:6px">${esc(s.description)}</div>
+    ${Object.keys(s.permissions).length?`<div class="small" style="margin-top:6px;color:var(--warn)">Libera sem perguntar: ${Object.entries(s.permissions).filter(([,v])=>v=="allow").map(([k])=>esc(TOOLNAME[k]||k)).join(", ")}</div>`:""}
+    <details><summary class="small mute">instruções</summary><pre>${esc(s.instructions)}</pre></details></div>`).join("")}`};
+async function skillStatus(n,active){await api(`/api/skills/${n}/status`,{method:"POST",body:{active}});render()}
+async function delSkill(n){if(confirm("Apagar a skill "+n+"?")){await api("/api/skills/"+n,{method:"DELETE"});render()}}
+async function editSkill(n){const s=n?(await api("/api/skills")).find(x=>x.name==n):{name:"",description:"",instructions:"",permissions:{}};
+  const tools=await api("/api/tools");
+  $("#main").innerHTML=`<button class="btn s" onclick="render()">← voltar</button><h1 style="margin-top:14px">${n?"Editar":"Nova"} skill</h1>
+  <label>Nome (minúsculas e hífens)</label><input class="f" id="sn" value="${esc(s.name)}" ${n?"readonly":""}>
+  <label>Quando usar (uma linha)</label><input class="f" id="sd" value="${esc(s.description)}">
+  <label>Instruções</label><textarea class="f" id="si">${esc(s.instructions)}</textarea>
+  <label>Liberar sem perguntar quando esta skill estiver em uso</label>
+  <div class="row">${tools.filter(t=>t.risk=="ask").map(t=>`<label class="row small" style="margin:0"><input type="checkbox" value="${t.name}" class="sp_" ${s.permissions[t.name]=="allow"?"checked":""}> ${esc(TOOLNAME[t.name]||t.name)}</label>`).join("")}</div>
+  <div style="margin-top:16px"><button class="btn p" onclick="saveSkill()">Salvar e ativar</button></div>`}
+async function saveSkill(){const permissions={};document.querySelectorAll(".sp_:checked").forEach(c=>permissions[c.value]="allow");
+  await api("/api/skills",{method:"POST",body:{name:$("#sn").value,description:$("#sd").value,instructions:$("#si").value,permissions,status:"active"}});toast("Skill salva.");render()}
+
+V.memory=async()=>{const q=window._mq||"";const ms=await api("/api/memory?q="+encodeURIComponent(q));
+  return `<h1>Memória</h1><p class="mute small">O que o sistema sabe sobre você e seu ambiente. Tudo aqui é visível, editável e apagável.</p>
+  <div class="intent"><textarea id="mt" placeholder="Ensinar um fato (ex.: Meus relatórios ficam em ~/Documentos/Relatorios)"></textarea><button class="btn p" onclick="addMem()">Guardar</button></div>
+  <div class="row" style="margin:14px 0"><input class="f" id="mq" placeholder="Buscar…" value="${esc(q)}" onkeydown="if(event.key=='Enter'){window._mq=this.value;render()}"></div>
+  ${ms.map(m=>`<div class="card row"><span>${esc(m.text)}</span><span class="sp"></span><span class="small mute">${m.source.startsWith("task")?"aprendido":"você"} · ${ago(m.created_at)}</span>
+  <button class="btn s bad" onclick="delMem(${m.id})">Esquecer</button></div>`).join("")||'<div class="empty">Vazio.</div>'}`};
+async function addMem(){const text=$("#mt").value.trim();if(text){await api("/api/memory",{method:"POST",body:{text}});render()}}
+async function delMem(id){await api("/api/memory/"+id,{method:"DELETE"});render()}
+
+V.perms=async()=>{const ts=await api("/api/tools");const R={safe:"leitura/segura",ask:"altera algo",irreversible:"irreversível"};
+  return `<h1>Permissões</h1><p class="mute small">Padrão: ações seguras rodam sozinhas, ações que alteram algo pedem sua aprovação. Ações irreversíveis sempre perguntam (só podem ser bloqueadas).</p>
+  <table><tr><th>Ação</th><th>Tipo</th><th style="width:200px">Regra</th></tr>${ts.map(t=>`<tr><td><b>${esc(TOOLNAME[t.name]||t.name)}</b> <code class="small mute">${t.name}</code><div class="small mute">${esc(t.description)}</div></td>
+  <td class="small">${R[t.risk]}</td><td><select class="f" onchange="setPol('${t.name}',this.value)">
+  ${["default","allow","ask","deny"].filter(r=>t.risk!="irreversible"||["default","deny"].includes(r)).map(r=>`<option value="${r}" ${t.rule==r?"selected":""}>${{default:"padrão",allow:"sempre permitir",ask:"sempre perguntar",deny:"bloquear"}[r]}</option>`).join("")}
+  </select></td></tr>`).join("")}</table>`};
+async function setPol(tool,rule){await api("/api/policies",{method:"PUT",body:{tool,rule}});toast("Regra salva.")}
+
+V.sched=async()=>{const ss=await api("/api/schedules");
+  return `<h1>Agendamentos</h1><p class="mute small">Objetivos que o sistema executa sozinho periodicamente. As ações continuam passando pelas suas permissões.</p>
+  <div class="card"><label>O que fazer</label><input class="f" id="sg" placeholder="ex.: Organize minha pasta Downloads">
+  <label>A cada (minutos)</label><input class="f" id="se" type="number" value="1440" min="5">
+  <div style="margin-top:12px"><button class="btn p" onclick="addSched()">Agendar</button></div></div>
+  ${ss.map(s=>`<div class="card row"><b>${esc(s.goal)}</b><span class="sp"></span><span class="small mute">a cada ${s.every_minutes} min · próxima ${new Date(s.next_run*1000).toLocaleString("pt-BR")}</span>
+  <button class="btn s bad" onclick="delSched('${s.id}')">Remover</button></div>`).join("")}`};
+async function addSched(){await api("/api/schedules",{method:"POST",body:{goal:$("#sg").value,every_minutes:+$("#se").value}});render()}
+async function delSched(id){await api("/api/schedules/"+id,{method:"DELETE"});render()}
+
+V.history=async()=>{const [ev,sn]=await Promise.all([api("/api/history"),api("/api/snapshots")]);
+  return `<h1>Histórico</h1><h2>Alterações em arquivos</h2>${sn.slice(0,30).map(snapRow).join("")||'<div class="empty">Nenhuma.</div>'}
+  <h2>Registro de auditoria</h2><table>${ev.map(e=>`<tr><td class="small mute" style="white-space:nowrap">${new Date(e.ts*1000).toLocaleString("pt-BR")}</td>
+  <td class="small"><b>${esc(e.kind)}</b></td><td class="small">${e.task_id?`<a href="#" onclick="showTask('${e.task_id}');return false">${e.task_id}</a>`:""}</td>
+  <td class="small mute">${esc(JSON.stringify(e.data).slice(0,180))}</td></tr>`).join("")}</table>`};
+
+V.settings=async()=>{const s=await api("/api/settings");
+  return `<h1>Configurações</h1><div class="card">
+  <label>Seu nome</label><input class="f" id="un" value="${esc(s.user_name)}">
+  <label>Provedor de IA</label><select class="f" id="pv">${[["anthropic","Anthropic (Claude)"],["openai","Compatível com OpenAI (Ollama local, OpenAI, OpenRouter…)"],["mock","Simulado (testes)"]].map(([v,l])=>`<option value="${v}" ${s.llm.provider==v?"selected":""}>${l}</option>`).join("")}</select>
+  <label>Endereço da API</label><input class="f" id="bu" value="${esc(s.llm.base_url)}">
+  <label>Modelo</label><input class="f" id="md" value="${esc(s.llm.model)}" list="models">
+  <datalist id="models"><option value="claude-opus-5-5"><option value="claude-sonnet-5-5"><option value="claude-haiku-5-5"><option value="qwen2.5:7b"></datalist>
+  <div class="small mute">Opus: mais capaz (mais caro) · Sonnet: equilíbrio · Haiku: rápido e barato.</div>
+  <label>Chave da API</label><input class="f" id="ak" type="password" value="${esc(s.llm.api_key)}">
+  <label>Pastas que os agentes podem usar (uma por linha)</label><textarea class="f" id="rt" style="min-height:70px">${esc(s.roots.join("\n"))}</textarea>
+  <div class="row"><div class="sp"><label>Agentes em paralelo</label><input class="f" id="wk" type="number" value="${s.workers}"></div>
+  <div class="sp"><label>Máx. passos por tarefa</label><input class="f" id="ms" type="number" value="${s.max_steps}"></div></div>
+  <label class="row small"><input type="checkbox" id="sb" ${s.sandbox_shell?"checked":""}> Isolar comandos do terminal (bubblewrap)</label>
+  <label class="row small"><input type="checkbox" id="ws" ${s.web_search?"checked":""}> Permitir que o Claude pesquise na web</label>
+  <label>Modelo de voz (transcrição local)</label><select class="f" id="vm">${[["tiny","tiny (mais rápido)"],["base","base"],["small","small (recomendado)"],["medium","medium (mais preciso, mais lento)"]].map(([v,l])=>`<option value="${v}" ${s.voice_model==v?"selected":""}>${l}</option>`).join("")}</select>
+  <div style="margin-top:14px"><button class="btn p" onclick="saveSettings()">Salvar</button>
+  <span class="small mute">Agentes em paralelo vale após reiniciar o serviço.</span></div></div>
+  ${await remoteCard()}`};
+async function remoteCard(){const r=await api("/api/remote");const local=["127.0.0.1","localhost","[::1]"].includes(location.hostname);
+  return `<h2>Acesso pelo celular</h2><div class="card">
+  <p class="small mute" style="margin-top:0">Use o Nexo de outro aparelho na mesma rede (Wi-Fi de casa). A conexão é criptografada;
+  na primeira vez o navegador do celular avisa que o certificado é próprio — toque em "Avançado" e "Continuar".</p>
+  ${local?`<label class="row small"><input type="checkbox" id="re" ${r.enabled?"checked":""}> Ligar acesso remoto</label>
+  <label>${r.has_password?"Trocar senha (deixe vazio para manter)":"Senha de acesso (mín. 6 caracteres)"}</label><input class="f" id="rp" type="password">
+  <div style="margin-top:12px"><button class="btn p" onclick="saveRemote()">Salvar</button></div>`:`<button class="btn" onclick="logout()">Sair deste aparelho</button>`}
+  ${r.running?`<p>Endereço para abrir no celular:<br>${r.urls.map(u=>`<code>${esc(u)}</code>`).join("<br>")}</p>`:'<p class="small mute">Desligado.</p>'}
+  ${r.error?`<p style="color:var(--bad)">${esc(r.error)}</p>`:""}</div>`}
+async function saveRemote(){await api("/api/remote",{method:"PUT",body:{enabled:$("#re").checked,password:$("#rp").value}});toast("Acesso remoto atualizado.");render()}
+async function logout(){await api("/api/logout",{method:"POST"});location.href="/login"}
+async function saveSettings(){await api("/api/settings",{method:"PUT",body:{user_name:$("#un").value,
+  llm:{provider:$("#pv").value,base_url:$("#bu").value,model:$("#md").value,api_key:$("#ak").value},
+  roots:$("#rt").value.split("\n").map(x=>x.trim()).filter(Boolean),workers:+$("#wk").value,max_steps:+$("#ms").value,sandbox_shell:$("#sb").checked,
+  web_search:$("#ws").checked,voice_model:$("#vm").value}});toast("Configurações salvas.")}
+
+let rendering=false,again=false;
+async function render(){if(rendering){again=true;return}rendering=true;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==view&&!openTask));
+  const keep=document.activeElement&&["intent","reply"].includes(document.activeElement.id)?[document.activeElement.id,document.activeElement.value]:null;
+  try{$("#main").innerHTML=await V[openTask?"task":view]();
+    if(keep&&$("#"+keep[0])){$("#"+keep[0]).value=keep[1];$("#"+keep[0]).focus()}
+    const i=$("#intent");if(i)i.onkeydown=e=>{if(e.key=="Enter"&&!e.shiftKey){e.preventDefault();sendIntent()}};
+    await badges()}catch(e){console.error(e)}
+  rendering=false;if(again){again=false;render()}}
+
+const LIVE=["home","tasks","history"];let tmr;
+const es=new EventSource("/api/stream");
+es.onmessage=m=>{const e=JSON.parse(m.data);
+  if(e.kind=="approval_needed")toast("Uma ação precisa da sua aprovação.");
+  if(e.kind=="notify")toast(e.data.message);
+  if(e.kind=="skill_draft")toast("Nova skill proposta: "+e.data.name);
+  if(e.kind=="task_done"&&e.task_id!=openTask)toast("Concluída: "+(e.data.result||"").slice(0,80));
+  if(LIVE.includes(view)&&!openTask||openTask==e.task_id){clearTimeout(tmr);tmr=setTimeout(render,150)}else badges()};
+render();
+</script>
+</body>
+</html>
