@@ -22,8 +22,8 @@ python3 -m venv /opt/nexo/venv
 /opt/nexo/venv/bin/pip install --no-cache-dir faster-whisper || echo "W: voz indisponível (faster-whisper)"
 find /opt/nexo -name __pycache__ -prune -exec rm -rf {} +
 
-echo "I: Nexo OS - Claude Code"
-npm install -g @anthropic-ai/claude-code || echo "W: Claude Code será instalado no primeiro uso"
+# Claude Code: instalado no primeiro uso pelo instalador nativo (por usuário, sem depender do Node).
+# A versão do npm exige Node 22+, e o Debian 13 traz o Node 20.
 
 chmod 755 /usr/local/bin/nexo /usr/local/bin/nexo-session /usr/local/bin/claude-code-launch
 
